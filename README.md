@@ -237,3 +237,7 @@ dock sin trabarse y el boton rueda/lista del dock pasa el teclado.
 ## git
 
 `git log --oneline` muestra las partidas guardadas. guardar otra: `git add -A && git commit -m "que cambie"`.
+
+## licencia
+
+copyright (c) 2026 brick. gpl versión 3.
