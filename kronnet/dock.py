@@ -1,6 +1,7 @@
 # kronnet/dock.py - el dock que aparece al tocar el borde o con la tecla super
 
 import threading
+import cairo
 import time
 
 from . import a11y, speak
@@ -73,6 +74,7 @@ class Dock(Gtk.Window):
         self.set_accept_focus(False)
         self.set_skip_taskbar_hint(True)
         self.get_style_context().add_class("kronnet-dock")
+        self.connect("size-allocate", self.redondear)
 
         root = Gtk.Box(spacing=8, border_width=4)
         self.add(root)
@@ -142,23 +144,35 @@ class Dock(Gtk.Window):
 
     # --- posicion y mostrar/ocultar
 
+    def redondear(self, _w, a):
+        win = self.get_window()
+        if win is None:
+            return
+        r = 16
+        zona = cairo.Region(cairo.RectangleInt(0, r, a.width, a.height - 2 * r))
+        for y in range(r):
+            dx = r - int((r * r - (r - y - 0.5) ** 2) ** 0.5)
+            for fila in (y, a.height - 1 - y):
+                zona.union(cairo.RectangleInt(dx, fila, a.width - 2 * dx, 1))
+        win.shape_combine_region(zona, 0, 0)
+
     def dock_y(self, hidden=False):
         # y final del dock, o fuera de la pantalla si hidden
         g, h = self.geo, self.get_preferred_height()[0]
         if self.cfg["dock_edge"] == "bottom":
-            return g.y + g.height if hidden else g.y + g.height - h
-        return g.y - h if hidden else g.y
+            return g.y + g.height if hidden else g.y + g.height - h - 10
+        return g.y - h if hidden else g.y + 10
 
     def apply_config(self):
         g, h = self.geo, self.cfg["dock_height"]
-        self.set_size_request(g.width, h)
-        self.resize(g.width, h)
+        self.set_size_request(g.width - 20, h)
+        self.resize(g.width - 20, h)
         if self.shown:
             self.cur_y = self.dock_y()
-            self.move(g.x, self.cur_y)
+            self.move(g.x + 10, self.cur_y)
 
     def slide(self, to_hidden, done=None):
-        start, end, x = self.cur_y, self.dock_y(to_hidden), self.geo.x
+        start, end, x = self.cur_y, self.dock_y(to_hidden), self.geo.x + 10
 
         def step(t):
             self.cur_y = int(start + (end - start) * t)
@@ -173,7 +187,7 @@ class Dock(Gtk.Window):
         self.refresh_status()
         if not self.get_visible():
             self.cur_y = self.dock_y(True)
-            self.move(self.geo.x, self.cur_y)
+            self.move(self.geo.x + 10, self.cur_y)
             self.show_all()
         self.slide(False)
 
@@ -370,7 +384,7 @@ class Dock(Gtk.Window):
         return bottom if self.cfg["dock_edge"] == "bottom" else top
 
     def in_dock(self, y):
-        g, h = self.geo, self.cfg["dock_height"] + 8
+        g, h = self.geo, self.cfg["dock_height"] + 18
         if self.cfg["dock_edge"] == "bottom":
             return y >= g.y + g.height - h
         return y <= g.y + h

@@ -40,7 +40,7 @@ def css(accent):
     c = rgb(accent)
     v = {"a": hexa(c), "t": text_on(c), "dark": hexa(mix(c, (24, 24, 24), 0.22))}
     return ("""
-.kronnet-dock { background-color: %(dark)s; border-top: 3px solid %(a)s; border-bottom: 3px solid %(a)s; }
+.kronnet-dock { background-color: %(dark)s; border: 1px solid %(a)s; border-radius: 16px; }
 .kronnet-dock button { border-radius: 12px; }
 .kronnet-dock button.task-active { background-color: %(a)s; }
 .kronnet-dock button.task-active label { color: %(t)s; }
