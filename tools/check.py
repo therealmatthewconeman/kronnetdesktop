@@ -1,6 +1,7 @@
+import os
 import ast, builtins, glob, os
 bad = 0
-for path in sorted(glob.glob("/home/claude/build/kronnet-src/kronnet/*.py")):
+for path in sorted(glob.glob(os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/kronnet/*.py")):
     tree = ast.parse(open(path, encoding="utf-8").read())
     defined = set(dir(builtins)) | {"__file__", "__name__", "__version__"}
     for n in ast.walk(tree):

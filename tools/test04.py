@@ -1,5 +1,6 @@
+import os
 import sys, types, importlib
-sys.path.insert(0, "/home/claude/build")
+import os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stubs
 stubs.install()
 ok = True

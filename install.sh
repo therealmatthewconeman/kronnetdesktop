@@ -107,6 +107,7 @@ install -m 755 bin/kronnet bin/kronreader bin/kronnet-session "$DESTDIR$BINDIR/"
 
 rm -rf "$DESTDIR$LIBDIR/kronnet"   # asi no quedan archivos de versiones anteriores
 cp -r kronnet "$DESTDIR$LIBDIR/"
+install -m 644 LICENSE "$DESTDIR$LIBDIR/LICENSE"   # la lee la ventana "acerca de"
 find "$DESTDIR$LIBDIR" -name __pycache__ -type d -prune -exec rm -rf {} +
 [ -n "$DESTDIR" ] || python3 -m compileall -q "$LIBDIR/kronnet" >/dev/null 2>&1 || true
 

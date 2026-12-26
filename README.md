@@ -238,6 +238,11 @@ dock sin trabarse y el boton rueda/lista del dock pasa el teclado.
 
 `git log --oneline` muestra las partidas guardadas. guardar otra: `git add -A && git commit -m "que cambie"`.
 
+## 26.12
+
+cajitas de sonido, wifi y bluetooth en el dock (clic en el icono, o super+d y enter) y ventana
+"acerca de" en el panel de control. usa `pactl` y `nmcli`.
+
 ## licencia
 
 copyright (c) 2026 Matthew Coneman (brick). gpl versión 3.

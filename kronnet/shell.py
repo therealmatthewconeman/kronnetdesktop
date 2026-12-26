@@ -6,6 +6,7 @@ import sys
 import xml.etree.ElementTree as ET
 
 from . import speak, theme
+from .quick import QuickBox
 from ._gi import Gdk, Gio, GLib, Gtk, Wnck
 from .config import Config
 from .dock import CSS as DOCK_CSS, Dock
@@ -57,6 +58,8 @@ class Shell:
         self.ring = Ring(self.cfg, geo, self.panel.open)
         self.ring.keymode = self.keymode
         self.dock = Dock(self.cfg, geo, go_home, self.panel.open)
+        self.dock.keymode = self.keymode
+        self.dock.quick = QuickBox(self.dock)  # cajitas de sonido, wifi y bluetooth
         self.dock.actions = self  # el dock usa volume() y mute() de aqui (suben el osd y hablan)
         self.osd = Osd(geo)
 

@@ -19,11 +19,11 @@ def install():
     gi = types.ModuleType("gi"); gi.require_version = lambda *a: None
     repo = types.ModuleType("gi.repository")
     for n in ("Gdk", "GdkPixbuf", "Gio", "GLib", "Gtk", "Pango", "Wnck", "Atspi"): setattr(repo, n, NS(n))
-    gi.repository = repo; sys.modules["gi"] = gi; sys.modules["gi.repository"] = repo
-    sys.path.insert(0, "/home/claude/build/kronnet-src")
+    gi.repository = repo; sys.modules.setdefault("cairo", NS("cairo")); sys.modules["gi"] = gi; sys.modules["gi.repository"] = repo
+    import os; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 MODS = ("paths", "procs", "log", "ipc", "speak", "earcons", "kronreader", "atspi_reader", "pam_auth", "config", "util", "system",
         "windows", "anim", "a11y", "keynav", "notifyd", "sni", "osd", "popups", "traywidget", "wheel", "applist", "ring",
-        "dock", "theme", "panel", "lock", "shell", "openbox_cfg", "__main__")
+        "dock", "theme", "netinfo", "quick", "about", "panel", "lock", "shell", "openbox_cfg", "__main__")
 if __name__ == "__main__":
     import importlib
     install()

@@ -64,6 +64,8 @@ class Dock(Gtk.Window):
         self.status = {}        # ultimo estado leido (red, bluetooth)
         self.status_busy = False
         self.status_again = False
+        self.quick = None       # las cajitas (quick.py)
+        self.keymode = None     # modo teclado: lo pone shell.py
         self.actions = None     # la shell (volumen, silencio): la pone shell.py
         self.cur_y = 0
         self.anim = Anim(cfg)
@@ -109,13 +111,13 @@ class Dock(Gtk.Window):
         right = Gtk.Box(spacing=2)
         self.vol = InfoButton("audio-volume-high-symbolic", "--")
         self.vol.add_events(Gdk.EventMask.SCROLL_MASK)
-        self.vol.connect("clicked", lambda _b: self.vol_cmd(["wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "toggle"]))
+        self.vol.connect("clicked", lambda _b: self.quick.toggle("sound"))
         self.vol.connect("scroll-event", self.on_vol_scroll)
         self.net = InfoButton("network-offline-symbolic", "", 14)
-        self.net.connect("clicked", lambda _b: spawn(["nm-connection-editor"]))
+        self.net.connect("clicked", lambda _b: self.quick.toggle("wifi"))
         self.bt = InfoButton("bluetooth-active-symbolic")
         self.bt.set_no_show_all(True)
-        self.bt.connect("clicked", self.on_bt)
+        self.bt.connect("clicked", lambda _b: self.quick.toggle("bt"))
         self.bat = InfoButton("battery-level-100-symbolic", "")
         self.bat.set_no_show_all(True)
         self.clock = Gtk.Label()
@@ -262,15 +264,21 @@ class Dock(Gtk.Window):
                     "text": lambda b=btn: "%s, icono de la bandeja" % (b.item.title or "sin nombre"),
                     "act": lambda b=btn: "exit-keep" if self.tray.trigger(b, 1) else "exit",
                     "ctx": lambda b=btn: "exit-keep" if self.tray.trigger(b, 3) else "exit"})
-        items.append({"w": self.vol, "text": self.vol_text, "act": self.kb_mute, "adj": self.kb_volume})
-        items.append({"w": self.net, "text": self.net_text,
-                      "act": lambda: (spawn(["nm-connection-editor"]), "exit")[1]})
+        # volumen: enter abre la cajita; arriba y abajo siguen cambiando el volumen aqui mismo
+        items.append({"w": self.vol, "text": self.vol_text, "act": lambda: self.kb_box("sound"),
+                      "adj": self.kb_volume})
+        items.append({"w": self.net, "text": self.net_text, "act": lambda: self.kb_box("wifi")})
         if self.bt.get_visible():
-            items.append({"w": self.bt, "text": self.bt_text, "act": self.kb_bt})
+            items.append({"w": self.bt, "text": self.bt_text, "act": lambda: self.kb_box("bt")})
         if self.bat.get_visible():
             items.append({"w": self.bat, "text": self.bat_text})
         items.append({"w": self.clock, "text": self.clock_text})
         return items
+
+    def kb_box(self, kind):
+        # primero se sale del dock y despues (idle) el teclado pasa a la cajita
+        GLib.idle_add(self.quick.toggle, kind, True)
+        return "exit"
 
     def kb_menu(self):
         # primero se sale del dock y despues (idle) se entra a la rueda o la lista
@@ -357,8 +365,8 @@ class Dock(Gtk.Window):
         return None
 
     def on_leave(self):
-        self.kb_mark()
         self.kb_active = False
+        self.kb_mark()  # con kb_active apagado, esto quita la marca amarilla
         self.kb_items = []
         self.pinned = False
         self.idle = 0

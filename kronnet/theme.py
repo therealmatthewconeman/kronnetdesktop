@@ -46,6 +46,14 @@ def css(accent):
 .kronnet-dock button.task-active label { color: %(t)s; }
 .kronnet-dock button.kb-focus { box-shadow: inset 0 0 0 4px #ffd54f; background-color: rgba(255,213,79,0.40); }
 .kronnet-dock .kb-focus { box-shadow: inset 0 0 0 4px #ffd54f; }
+.kronnet-box { background-color: %(dark)s; border: 1px solid %(a)s; border-radius: 16px; }
+.kronnet-box label { color: #f0f0f0; }
+.kronnet-box label.title { font-weight: bold; }
+.kronnet-box button { background-image: none; background-color: rgba(255,255,255,0.10); border: none;
+                      box-shadow: none; border-radius: 8px; }
+.kronnet-box button:hover { background-color: %(a)s; }
+.kronnet-box button:hover label { color: %(t)s; }
+.kronnet-box button.kb-focus { box-shadow: inset 0 0 0 3px #ffd54f; }
 .kronnet-note { background-color: %(dark)s; border: 2px solid %(a)s; }
 .kronnet-note.critical { border: 3px solid #d9534f; }
 .kronnet-osd { background-color: %(dark)s; border: 2px solid %(a)s; }

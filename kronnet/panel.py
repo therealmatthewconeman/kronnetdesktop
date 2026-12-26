@@ -6,6 +6,7 @@ from . import a11y, speak, theme
 from ._gi import Gdk, Gtk
 from .system import get_brightness, get_layout, get_volume
 from .util import spawn
+from .about import show_about
 
 
 def make_scale(lo, hi, step, value, callback):
@@ -44,6 +45,14 @@ class Panel(Gtk.Window):
             btn.add(box)
             btn.connect("clicked", lambda _b, n=name: self.go_page(n))
             home.pack_start(btn, False, False, 0)
+        # boton "acerca de": abre su propia ventana (about.py)
+        about = Gtk.Button()
+        inside = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, border_width=16)
+        inside.pack_start(Gtk.Image.new_from_icon_name("help-about", Gtk.IconSize.DIALOG), False, False, 0)
+        inside.pack_start(Gtk.Label(label="acerca de"), False, False, 0)
+        about.add(inside)
+        about.connect("clicked", lambda _b: show_about())
+        home.pack_start(about, False, False, 0)
         self.stack.add_named(home, "inicio")
         a11y.watch(self)        # kronreader: hover y cambios de valor
         a11y.watch_focus(self)  # y donde cae el foco al usar tab
