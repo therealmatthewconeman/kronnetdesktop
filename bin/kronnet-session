@@ -1,0 +1,71 @@
+#!/bin/sh
+# kronnet-session - arranca el gestor de ventanas y kronnet (es lo que usa el login)
+#
+# config opcional en ~/.config/kronnet/session.conf (es un script de shell), por ejemplo:
+#   WM=openbox             gestor de ventanas (por defecto openbox)
+#   WM_CMD="mi-wm --algo"  comando completo, si prefieres controlar tu wm tu mismo
+#   LOGOUT_CMD="mi-wm --exit"   comando del boton "cerrar sesion" (por defecto: openbox --exit)
+# ~/.config/kronnet/autostart.sh se ejecuta al iniciar la sesion (si existe)
+# la salida de la sesion queda en ~/.config/kronnet/session.log
+
+HERE=$(dirname "$(readlink -f "$0")")
+CONF_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/kronnet"
+
+# kronnet y varias apps necesitan un bus de dbus de sesion
+if [ -z "$DBUS_SESSION_BUS_ADDRESS" ] && command -v dbus-run-session >/dev/null 2>&1; then
+    exec dbus-run-session -- "$HERE/kronnet-session" "$@"
+fi
+
+mkdir -p "$CONF_DIR"
+exec >"$CONF_DIR/session.log" 2>&1
+echo "kronnet-session: $(date)"
+
+WM=openbox
+WM_CMD=
+[ -r "$CONF_DIR/session.conf" ] && . "$CONF_DIR/session.conf"
+[ -n "$KRONNET_WM" ] && WM="$KRONNET_WM"
+
+export XDG_CURRENT_DESKTOP=Kronnet
+export XDG_SESSION_DESKTOP=kronnet
+export KRONNET_BIN="$HERE/kronnet"
+# si kronreader esta encendido, se le pide a las apps que muestren sus controles (at-spi)
+if "$HERE/kronnet" --reader-enabled; then
+    export QT_LINUX_ACCESSIBILITY_ALWAYS_ON=1 GNOME_ACCESSIBILITY=1
+fi
+[ -n "$LOGOUT_CMD" ] && export KRONNET_LOGOUT_CMD="$LOGOUT_CMD"
+export PATH="$HERE:$PATH"
+
+# tus propios programas de inicio
+if [ -x "$CONF_DIR/autostart.sh" ]; then
+    "$CONF_DIR/autostart.sh" &
+fi
+
+# kronnet espera a que el wm este listo; si se cae lo vuelve a abrir (hasta 5 veces)
+(
+    n=0
+    while [ "$n" -lt 5 ]; do
+        "$HERE/kronnet" && break
+        n=$((n + 1))
+        sleep 1
+    done
+) &
+
+# el wm se queda en primer plano: cuando se cierra, termina la sesion
+if [ -n "$WM_CMD" ]; then
+    exec $WM_CMD
+fi
+
+case "$WM" in
+    openbox)
+        RC="$CONF_DIR/openbox-rc.custom.xml"   # si existe, se usa tal cual
+        if [ ! -f "$RC" ]; then
+            RC="$CONF_DIR/openbox-rc.xml"
+            "$HERE/kronnet" --write-openbox-config "$RC"
+            export KRONNET_RC="$RC"   # kronnet la vuelve a generar al arrancar (solo esta, no la custom)
+        fi
+        exec openbox --config-file "$RC"
+        ;;
+    *)
+        exec "$WM"
+        ;;
+esac

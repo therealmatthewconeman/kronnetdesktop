@@ -1,0 +1,16 @@
+#!/bin/sh
+# kronnet - lanzador: busca el programa junto a este script (instalado o desde el repo)
+
+HERE=$(dirname "$(readlink -f "$0")")
+KRONNET_BIN="$HERE/kronnet"
+export KRONNET_BIN
+
+for d in "$HERE/../lib/kronnet" "$HERE/.."; do
+    if [ -f "$d/kronnet/__main__.py" ]; then
+        # el sys.path.insert pone nuestra carpeta primero (ni la carpeta actual le gana)
+        exec python3 -c 'import sys; sys.path.insert(0, sys.argv.pop(1)); from kronnet.__main__ import main; sys.exit(main(sys.argv[1:]))' "$d" "$@"
+    fi
+done
+
+echo "kronnet: no encontre los archivos del programa" >&2
+exit 1

@@ -1,0 +1,255 @@
+# kronnet/panel.py - el panel de control
+
+import shutil
+
+from . import a11y, speak
+from ._gi import Gdk, Gtk
+from .system import get_brightness, get_layout, get_volume
+from .util import spawn
+
+
+def make_scale(lo, hi, step, value, callback):
+    s = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, lo, hi, step)
+    s.set_digits(0)
+    s.set_value(value)
+    s.connect("value-changed", lambda w: callback(int(w.get_value())))
+    return s
+
+
+class Panel(Gtk.Window):
+    def __init__(self, cfg, on_change):
+        super().__init__(title="panel de control")
+        self.cfg, self.on_change = cfg, on_change
+        self.set_default_size(900, 600)
+        self.connect("delete-event", self.on_close)
+
+        self.stack = Gtk.Stack()
+        self.stack.set_transition_type(Gtk.StackTransitionType.SLIDE_LEFT_RIGHT)
+        self.add(self.stack)
+
+        pages = [
+            ("apariencia", "preferences-desktop-wallpaper", self.rows_appearance()),
+            ("dock", "preferences-system-windows", self.rows_dock()),
+            ("sistema", "computer", self.rows_system()),
+            ("accesibilidad", "preferences-desktop-accessibility", self.rows_access()),
+        ]
+
+        home = Gtk.Box(spacing=40, halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER)
+        for name, icon, rows in pages:
+            self.add_page(name, rows)
+            btn = Gtk.Button()
+            box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, border_width=16)
+            box.pack_start(Gtk.Image.new_from_icon_name(icon, Gtk.IconSize.DIALOG), False, False, 0)
+            box.pack_start(Gtk.Label(label=name), False, False, 0)
+            btn.add(box)
+            btn.connect("clicked", lambda _b, n=name: self.go_page(n))
+            home.pack_start(btn, False, False, 0)
+        self.stack.add_named(home, "inicio")
+        a11y.watch(self)        # kronreader: hover y cambios de valor
+        a11y.watch_focus(self)  # y donde cae el foco al usar tab
+        self.connect("key-press-event", self.on_key)
+
+    def go_page(self, name):
+        self.stack.set_visible_child_name(name)
+        speak.sound("ok")
+        speak.say("Panel de control" if name == "inicio" else "Ajustes de " + name, True)
+
+    def on_key(self, _w, ev):
+        # escape: vuelve al inicio del panel; desde el inicio, lo cierra
+        if ev.keyval == Gdk.KEY_Escape:
+            if self.stack.get_visible_child_name() != "inicio":
+                self.go_page("inicio")
+            else:
+                self.hide()
+            return True
+        return False
+
+    def open(self):
+        self.stack.set_visible_child_name("inicio")
+        self.show_all()
+        self.present()
+        speak.say("Panel de control", True)
+
+    def on_close(self, *_):
+        self.hide()
+        return True
+
+    def add_page(self, name, rows):
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14, border_width=24)
+        back = Gtk.Button(label="← volver")
+        back.set_halign(Gtk.Align.START)
+        back.connect("clicked", lambda _b: self.go_page("inicio"))
+        title = Gtk.Label(xalign=0)
+        title.set_markup(f"<big><b>{name}</b></big>")
+        grid = Gtk.Grid(column_spacing=16, row_spacing=14)
+        for i, (text, widget) in enumerate(rows):
+            grid.attach(Gtk.Label(label=text, xalign=0), 0, i, 1, 1)
+            widget.set_hexpand(True)
+            widget.get_accessible().set_name(text)  # para que kronreader sepa que es
+            grid.attach(widget, 1, i, 1, 1)
+        box.pack_start(back, False, False, 0)
+        box.pack_start(title, False, False, 0)
+        box.pack_start(grid, False, False, 0)
+        self.stack.add_named(box, name)
+
+    def set_cfg(self, key, value, kind):
+        self.cfg[key] = value
+        self.on_change(kind)
+
+    def color_button(self, key):
+        rgba = Gdk.RGBA()
+        rgba.parse(self.cfg[key])
+        b = Gtk.ColorButton()
+        b.set_rgba(rgba)
+        b.connect("color-set", lambda w: self.set_cfg(key, w.get_rgba().to_string(), "wheel"))
+        return b
+
+    def wallpaper_row(self):
+        chooser = Gtk.FileChooserButton(title="elige una imagen",
+                                        action=Gtk.FileChooserAction.OPEN)
+        flt = Gtk.FileFilter()
+        flt.set_name("imagenes")
+        flt.add_pixbuf_formats()
+        chooser.add_filter(flt)
+        if self.cfg["wallpaper"]:
+            chooser.set_filename(self.cfg["wallpaper"])
+        chooser.connect("file-set", lambda w: self.set_cfg("wallpaper", w.get_filename() or "", "wallpaper"))
+
+        clear = Gtk.Button(label="quitar")
+
+        def on_clear(_b):
+            chooser.unselect_all()
+            self.set_cfg("wallpaper", "", "wallpaper")
+
+        clear.connect("clicked", on_clear)
+        box = Gtk.Box(spacing=8)
+        box.pack_start(chooser, True, True, 0)
+        box.pack_start(clear, False, False, 0)
+        return box
+
+    def rows_appearance(self):
+        mode = Gtk.ComboBoxText()
+        for key, label in (("fill", "cubrir toda la pantalla"),
+                           ("fit", "ajustar sin recortar"),
+                           ("stretch", "estirar")):
+            mode.append(key, label)
+        mode.set_active_id(self.cfg["wallpaper_mode"])
+        mode.connect("changed", lambda w: self.set_cfg("wallpaper_mode", w.get_active_id(), "wallpaper"))
+
+        anim = Gtk.Switch()
+        anim.set_halign(Gtk.Align.START)
+        anim.set_active(self.cfg["animations"])
+        anim.connect("notify::active", lambda w, _p: self.set_cfg("animations", w.get_active(), "anim"))
+
+        return [
+            ("fondo de pantalla", self.wallpaper_row()),
+            ("ajuste del fondo", mode),
+            ("color de fondo", self.color_button("bg")),
+            ("color del anillo", self.color_button("ring")),
+            ("tamaño de los iconos", make_scale(
+                32, 128, 8, self.cfg["icon_size"],
+                lambda v: self.set_cfg("icon_size", v, "wheel"))),
+            ("animaciones", anim),
+        ]
+
+    def rows_access(self):
+        reader = Gtk.Switch()
+        reader.set_halign(Gtk.Align.START)
+        reader.set_active(self.cfg["reader_enabled"])
+        reader.connect("notify::active", lambda w, _p: self.set_cfg("reader_enabled", w.get_active(), "reader"))
+
+        voice = Gtk.ComboBoxText()
+        for code, label in (("es-419", "español latinoamericano"), ("es", "español de españa"), ("en-us", "inglés")):
+            voice.append(code, label)
+        voice.set_active_id(self.cfg["reader_voice"])
+        voice.connect("changed", lambda w: self.set_cfg("reader_voice", w.get_active_id(), "reader_reload"))
+
+        volume = make_scale(20, 200, 10, self.cfg["reader_volume"],
+                            lambda v: self.set_cfg("reader_volume", v, "reader_reload"))
+        rate = make_scale(80, 400, 10, self.cfg["reader_rate"],
+                          lambda v: self.set_cfg("reader_rate", v, "reader_reload"))
+
+        def switch(key, kind):
+            sw = Gtk.Switch()
+            sw.set_halign(Gtk.Align.START)
+            sw.set_active(self.cfg[key])
+            sw.connect("notify::active", lambda w, _p: self.set_cfg(key, w.get_active(), kind))
+            return sw
+
+        test = Gtk.Button(label="probar la voz")
+        test.connect("clicked", lambda _b: speak.say("Esta es la voz de KronReader", True))
+        return [
+            ("lector de pantalla (kronreader)", reader),
+            ("voz", voice),
+            ("velocidad", rate),
+            ("volumen de la voz", volume),
+            ("leer otras apps (at-spi)", switch("reader_atspi", "reader_reload")),
+            ("leer lo que hay bajo el mouse", switch("reader_hover", "reader_reload")),
+            ("leer las notificaciones", switch("reader_notifications", "none")),
+            ("sonidos", switch("reader_sounds", "reader_reload")),
+            ("probar", test),
+        ]
+
+    def rows_dock(self):
+        edge = Gtk.ComboBoxText()
+        edge.append("bottom", "abajo")
+        edge.append("top", "arriba")
+        edge.set_active_id(self.cfg["dock_edge"])
+        edge.connect("changed", lambda w: self.set_cfg("dock_edge", w.get_active_id(), "dock"))
+
+        any_edge = Gtk.Switch()
+        any_edge.set_halign(Gtk.Align.START)
+        any_edge.set_active(self.cfg["any_edge"])
+        any_edge.connect("notify::active", lambda w, _p: self.set_cfg("any_edge", w.get_active(), "dock"))
+
+        return [
+            ("posicion del dock", edge),
+            ("alto del dock", make_scale(
+                40, 96, 4, self.cfg["dock_height"],
+                lambda v: self.set_cfg("dock_height", v, "dock"))),
+            ("esconder tras (ms)", make_scale(
+                500, 10000, 250, self.cfg["hide_delay"],
+                lambda v: self.set_cfg("hide_delay", v, "dock"))),
+            ("mostrar al tocar cualquier borde", any_edge),
+        ]
+
+    def rows_system(self):
+        rows = []
+
+        vol, _muted = get_volume()
+        rows.append(("volumen", make_scale(
+            0, 100, 1, vol if vol is not None else 50,
+            lambda v: spawn(["wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", f"{v}%"]))))
+
+        bri = get_brightness()
+        if bri is not None:
+            rows.append(("brillo", make_scale(
+                5, 100, 1, bri, lambda v: spawn(["brightnessctl", "set", f"{v}%"]))))
+        else:
+            rows.append(("brillo", Gtk.Label(label="instala brightnessctl", xalign=0)))
+
+        layout = Gtk.ComboBoxText()
+        for code, label in (("latam", "español latinoamericano"), ("es", "español de españa"), ("us", "ingles us")):
+            layout.append(code, label)
+        layout.set_active_id(get_layout())
+        layout.connect("changed", lambda w: spawn(["setxkbmap", w.get_active_id()]))
+        rows.append(("teclado", layout))
+
+        for key, label in (("notifications", "mostrar notificaciones"),
+                           ("lock_on_suspend", "bloquear al suspender")):
+            sw = Gtk.Switch()
+            sw.set_halign(Gtk.Align.START)
+            sw.set_active(self.cfg[key])
+            sw.connect("notify::active", lambda w, _p, k=key: self.set_cfg(k, w.get_active(), "none"))
+            rows.append((label, sw))
+
+        tools = Gtk.Box(spacing=8)
+        for label, cmd in (("red…", "nm-connection-editor"),
+                           ("bluetooth…", "blueman-manager"),
+                           ("sonido…", "pavucontrol")):
+            b = Gtk.Button(label=label)
+            b.set_sensitive(shutil.which(cmd) is not None)
+            b.connect("clicked", lambda _b, c=cmd: spawn([c]))
+            tools.pack_start(b, False, False, 0)
+        rows.append(("herramientas", tools))
+        return rows

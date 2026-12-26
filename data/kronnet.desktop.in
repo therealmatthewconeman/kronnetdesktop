@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Kronnet
+Comment=Shell estilo Sugar sobre un gestor de ventanas normal
+Exec=@BINDIR@/kronnet-session
+TryExec=@BINDIR@/kronnet-session
+Type=Application
+DesktopNames=Kronnet
