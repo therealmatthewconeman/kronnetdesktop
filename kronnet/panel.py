@@ -2,7 +2,7 @@
 
 import shutil
 
-from . import a11y, speak
+from . import a11y, speak, theme
 from ._gi import Gdk, Gtk
 from .system import get_brightness, get_layout, get_volume
 from .util import spawn
@@ -98,11 +98,33 @@ class Panel(Gtk.Window):
 
     def color_button(self, key):
         rgba = Gdk.RGBA()
-        rgba.parse(self.cfg[key])
+        rgba.parse(self.cfg[key] or self.cfg["accent"])
         b = Gtk.ColorButton()
         b.set_rgba(rgba)
         b.connect("color-set", lambda w: self.set_cfg(key, w.get_rgba().to_string(), "wheel"))
         return b
+
+    def accent_row(self):
+        box = Gtk.Box(spacing=6)
+        custom = Gtk.ColorButton(title="tu propio color")
+
+        def show(color):
+            rgba = Gdk.RGBA()
+            rgba.parse(color)
+            custom.set_rgba(rgba)
+
+        def choose(color):
+            self.cfg["ring"] = ""  # el anillo vuelve a seguir al color preferido
+            self.set_cfg("accent", color, "theme")
+
+        for name, color in theme.PRESETS:
+            b = Gtk.Button(label=name)
+            b.connect("clicked", lambda _b, c=color: (show(c), choose(c)))
+            box.pack_start(b, False, False, 0)
+        show(self.cfg["accent"])
+        custom.connect("color-set", lambda w: choose(w.get_rgba().to_string()))
+        box.pack_start(custom, False, False, 0)
+        return box
 
     def wallpaper_row(self):
         chooser = Gtk.FileChooserButton(title="elige una imagen",
@@ -142,6 +164,7 @@ class Panel(Gtk.Window):
         anim.connect("notify::active", lambda w, _p: self.set_cfg("animations", w.get_active(), "anim"))
 
         return [
+            ("color preferido", self.accent_row()),
             ("fondo de pantalla", self.wallpaper_row()),
             ("ajuste del fondo", mode),
             ("color de fondo", self.color_button("bg")),

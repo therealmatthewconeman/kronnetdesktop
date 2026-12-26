@@ -10,7 +10,8 @@ DEFAULTS = {
     "version": 2,
     "favorites": [],           # ids de .desktop, ej: "firefox.desktop"
     "bg": "#ececec",           # color de fondo del escritorio
-    "ring": "#cccccc",         # color del anillo
+    "ring": "",                # color del anillo ("" = el color preferido)
+    "accent": "#2a6fdb",       # color preferido de la interfaz (azul)
     "icon_size": 64,
     "wallpaper": "",           # ruta de la imagen de fondo
     "wallpaper_mode": "fill",  # fill | fit | stretch

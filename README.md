@@ -228,3 +228,12 @@ crea `kronnet-VERSION.tar.gz`; quien lo reciba lo descomprime y corre `sudo ./in
 para hacer un paquete de tu distro (rpm, deb...) usa `DESTDIR` y `PREFIX`, por ejemplo:
 `PREFIX=/usr DESTDIR=$pkgdir ./install.sh --no-deps-check`.
 la versión se cambia en `kronnet/__init__.py`.
+
+## 0.5.0
+
+color preferido (panel > apariencia), atajos mas rapidos (mensajero en c, necesita gcc para instalarse),
+dock sin trabarse y el boton rueda/lista del dock pasa el teclado.
+
+## git
+
+`git log --oneline` muestra las partidas guardadas. guardar otra: `git add -A && git commit -m "que cambie"`.

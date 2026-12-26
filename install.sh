@@ -110,6 +110,14 @@ cp -r kronnet "$DESTDIR$LIBDIR/"
 find "$DESTDIR$LIBDIR" -name __pycache__ -type d -prune -exec rm -rf {} +
 [ -n "$DESTDIR" ] || python3 -m compileall -q "$LIBDIR/kronnet" >/dev/null 2>&1 || true
 
+# --- el mensajero chiquito en c (opcional: sin el, todo funciona pero mas lento)
+rm -f "$DESTDIR$BINDIR/kronnet-send"
+if command -v cc >/dev/null 2>&1 && cc -O2 -s -o "$DESTDIR$BINDIR/kronnet-send" src/kronnet-send.c; then
+    chmod 755 "$DESTDIR$BINDIR/kronnet-send"
+else
+    echo "aviso: no pude compilar kronnet-send (instala gcc); los atajos iran mas lento"
+fi
+
 # --- entrada para el login
 sed "s|@BINDIR@|$BINDIR|g" data/kronnet.desktop.in > "$DESTDIR$XSESSIONS_DIR/kronnet.desktop"
 chmod 644 "$DESTDIR$XSESSIONS_DIR/kronnet.desktop"

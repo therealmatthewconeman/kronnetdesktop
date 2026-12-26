@@ -208,7 +208,7 @@ class Wheel(Gtk.DrawingArea):
         cr.translate(-cx, -cy)
         s = 34
         ox, oy = cx, cy + 0.22 * s
-        fill = self.cfg["ring"]
+        fill = self.cfg["ring"] or self.cfg["accent"]
         edge = shade(fill, 0.6)
         body_w, head_w, edge_w = 0.30 * s, 0.20 * s, 3
         hx, hy, hr = ox, oy - 1.2 * s, 0.36 * s
@@ -235,7 +235,7 @@ class Wheel(Gtk.DrawingArea):
         amt = self.power_amt  # los botones salen desde el muñequito
         n = len(POWER)
         y = cy + 108 * amt
-        edge = shade(self.cfg["ring"], 0.6)
+        edge = shade(self.cfg["ring"] or self.cfg["accent"], 0.6)
         hot_label = None
         for i, (label, _icon, _ask, _cmd) in enumerate(POWER):
             x = cx + (i - (n - 1) / 2) * 56 * amt
@@ -272,7 +272,7 @@ class Wheel(Gtk.DrawingArea):
         has_wall = self.paint_background(cr, w, h)
 
         # con fondo de pantalla el anillo es un poco transparente
-        set_color(cr, self.cfg["ring"], (0.8 if has_wall else 1.0) * p)
+        set_color(cr, self.cfg["ring"] or self.cfg["accent"], (0.8 if has_wall else 1.0) * p)
         cr.set_line_width(size + 30)
         cr.arc(cx, cy, radius, 0, 2 * math.pi)
         cr.stroke()

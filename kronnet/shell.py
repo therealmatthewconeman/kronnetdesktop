@@ -5,7 +5,7 @@ import os
 import sys
 import xml.etree.ElementTree as ET
 
-from . import speak
+from . import speak, theme
 from ._gi import Gdk, Gio, GLib, Gtk, Wnck
 from .config import Config
 from .dock import CSS as DOCK_CSS, Dock
@@ -33,8 +33,8 @@ class Shell:
         if not self.cfg["favorites"]:
             self.cfg["favorites"] = default_favorites()
 
-        prov = Gtk.CssProvider()
-        prov.load_from_data(DOCK_CSS + OSD_CSS + POPUP_CSS + RING_CSS)
+        prov = self.css = Gtk.CssProvider()
+        prov.load_from_data(DOCK_CSS + OSD_CSS + POPUP_CSS + RING_CSS + theme.css(self.cfg["accent"]))
         Gtk.StyleContext.add_provider_for_screen(
             Gdk.Screen.get_default(), prov, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
 
@@ -89,7 +89,10 @@ class Shell:
     # --- ajustes
 
     def on_change(self, kind):
-        if kind == "wheel":
+        if kind == "theme":
+            self.css.load_from_data(DOCK_CSS + OSD_CSS + POPUP_CSS + RING_CSS + theme.css(self.cfg["accent"]))
+            self.ring.wheel.reload()
+        elif kind == "wheel":
             self.ring.wheel.reload()
         elif kind == "wallpaper":
             self.ring.wheel.load_wallpaper()
@@ -223,6 +226,13 @@ class Shell:
         self.ring.set_mode("wheel")
         self.ring.wheel.kb_start()
         self.keymode.enter(self.ring, self.ring)
+
+    def keyboard_menu(self):
+        if self.cfg["ring_mode"] == "list":
+            self.show_menu_list()
+        else:
+            self.keyboard_wheel()
+        return False
 
     def launch_favorite(self, arg):
         apps = self.ring.wheel.apps

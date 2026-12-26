@@ -40,6 +40,9 @@ fake_gdk = types.SimpleNamespace(
     SeatCapabilities=types.SimpleNamespace(KEYBOARD=2), GrabStatus=types.SimpleNamespace(SUCCESS="OK"),
     ModifierType=types.SimpleNamespace(SHIFT_MASK=1, CONTROL_MASK=4, MOD1_MASK=8, MOD4_MASK=0x40, BUTTON1_MASK=0x100, BUTTON2_MASK=0x200, BUTTON3_MASK=0x400),
     get_default_root_window=lambda: Root(), **{"KEY_" + k: v for k, v in KEYS.items()})
+for _i, _n in enumerate(("Up", "Down", "Left", "Right", "Return", "KP_Enter", "Escape")):
+    if not hasattr(fake_gdk, "KEY_" + _n):
+        setattr(fake_gdk, "KEY_" + _n, 0xff00 + _i)
 keynav = importlib.import_module("kronnet.keynav")
 keynav.Gdk, keynav.GLib = fake_gdk, timers
 cycled = []; keynav.cycle = lambda step: cycled.append(step)

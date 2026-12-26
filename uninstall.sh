@@ -14,7 +14,7 @@ if [ -z "$DESTDIR" ] && [ "$(id -u)" -ne 0 ]; then
     exit 1
 fi
 
-rm -f "$DESTDIR$PREFIX/bin/kronnet" "$DESTDIR$PREFIX/bin/kronreader" "$DESTDIR$PREFIX/bin/kronnet-session"
+rm -f "$DESTDIR$PREFIX/bin/kronnet" "$DESTDIR$PREFIX/bin/kronreader" "$DESTDIR$PREFIX/bin/kronnet-session" "$DESTDIR$PREFIX/bin/kronnet-send"
 rm -rf "$DESTDIR$PREFIX/lib/kronnet"
 rm -f "$DESTDIR$XSESSIONS_DIR/kronnet.desktop"
 # el servicio de pam solo se borra si lo creo el instalador (no si lo editaste tu)

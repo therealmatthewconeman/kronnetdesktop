@@ -5,6 +5,16 @@ HERE=$(dirname "$(readlink -f "$0")")
 KRONNET_BIN="$HERE/kronnet"
 export KRONNET_BIN
 
+# los atajos van por el mensajero en c (rapido). si no esta o falla, sigue con python
+if [ -x "$HERE/kronnet-send" ]; then
+    case "$1" in
+        --toggle-dock|--toggle-menu|--keyboard-dock|--keyboard-wheel|--volume-up|--volume-down|--volume-mute|--brightness-up|--brightness-down|--reader-status|--reader-window)
+            "$HERE/kronnet-send" "${1#--}" 2>/dev/null && exit 0 ;;
+        --launch)
+            "$HERE/kronnet-send" launch "$2" 2>/dev/null && exit 0 ;;
+    esac
+fi
+
 for d in "$HERE/../lib/kronnet" "$HERE/.."; do
     if [ -f "$d/kronnet/__main__.py" ]; then
         # el sys.path.insert pone nuestra carpeta primero (ni la carpeta actual le gana)

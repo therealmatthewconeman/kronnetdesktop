@@ -10,6 +10,6 @@ NAME="kronnet-$VERSION"
 tar czf "$NAME.tar.gz" \
     --transform "s,^,$NAME/," \
     --exclude='__pycache__' --exclude='*.tar.gz' \
-    bin kronnet data install.sh uninstall.sh dist.sh README.md
+    bin kronnet data src tools install.sh uninstall.sh dist.sh README.md
 
 echo "listo: $NAME.tar.gz"

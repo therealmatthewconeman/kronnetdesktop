@@ -1,5 +1,6 @@
 # kronnet/dock.py - el dock que aparece al tocar el borde o con la tecla super
 
+import threading
 import time
 
 from . import a11y, speak
@@ -59,6 +60,9 @@ class Dock(Gtk.Window):
         self.kb_active = False  # modo teclado
         self.kb_items = []
         self.kb_pos = 0
+        self.status = {}        # ultimo estado leido (red, bluetooth)
+        self.status_busy = False
+        self.status_again = False
         self.actions = None     # la shell (volumen, silencio): la pone shell.py
         self.cur_y = 0
         self.anim = Anim(cfg)
@@ -134,6 +138,7 @@ class Dock(Gtk.Window):
         self.apply_config()
         GLib.timeout_add(100, self.poll)
         GLib.timeout_add_seconds(3, self.refresh_status)
+        self.refresh_status(force=True)
 
     # --- posicion y mostrar/ocultar
 
@@ -200,11 +205,11 @@ class Dock(Gtk.Window):
         return "Volumen, silenciado" if muted else "Volumen, %d por ciento" % v
 
     def net_text(self):
-        name = get_network()[1]
+        name = (self.status.get("net") or get_network())[1]
         return "Sin conexión de red" if name == "sin red" else "Red, " + name
 
-    def bt_text(self):
-        bt = get_bt()
+    def bt_text(self, fresh=False):
+        bt = get_bt() if fresh or "bt" not in self.status else self.status["bt"]
         if bt is None:
             return "Bluetooth, no disponible"
         return "Bluetooth, " + ("encendido" if bt else "apagado")
@@ -231,6 +236,7 @@ class Dock(Gtk.Window):
         for btn, tip, fn in self.left_items:
             items.append({"w": btn, "text": lambda t=tip: t + ", botón",
                           "act": lambda f=fn: (f(), "exit")[1]})
+        items[0]["act"] = self.kb_menu  # el primero es el boton de la rueda/lista
         for btn in self.tasks.get_children():
             win = btn.win
             items.append({"w": btn, "text": lambda w=win: self.task_text(w),
@@ -252,6 +258,13 @@ class Dock(Gtk.Window):
         items.append({"w": self.clock, "text": self.clock_text})
         return items
 
+    def kb_menu(self):
+        # primero se sale del dock y despues (idle) se entra a la rueda o la lista
+        self.pinned = False
+        if self.actions is not None:
+            GLib.idle_add(self.actions.keyboard_menu)
+        return "exit"
+
     def kb_mute(self):
         if self.actions is not None:
             self.actions.mute()
@@ -265,7 +278,7 @@ class Dock(Gtk.Window):
         GLib.timeout_add(700, self.say_bt)
 
     def say_bt(self):
-        speak.say(self.bt_text(), True)
+        speak.say(self.bt_text(fresh=True), True)
         self.refresh_status()
         return False
 
@@ -456,25 +469,52 @@ class Dock(Gtk.Window):
 
     # --- estado del sistema
 
-    def refresh_status(self):
-        if not self.shown:
+    def refresh_status(self, force=False):
+        # preguntar el estado tarda: se hace en un hilo aparte para no trabar la pantalla
+        if not (self.shown or force):
             return True
-        v, muted = get_volume()
+        self.clock.set_text(time.strftime("%a %d %b   %H:%M"))
+        if self.status_busy:
+            self.status_again = True
+        else:
+            self.status_busy = True
+            threading.Thread(target=self.read_status, daemon=True).start()
+        return True
+
+    def read_status(self):
+        data = {}
+        try:
+            data = {"vol": get_volume(), "net": get_network(), "bt": get_bt(), "bat": get_battery()}
+        finally:
+            GLib.idle_add(self.show_status, data)
+
+    def show_status(self, data):
+        self.status_busy = False
+        if data:
+            self.status = data
+            self.paint_status(data)
+        if self.status_again:
+            self.status_again = False
+            self.refresh_status(force=True)
+        return False
+
+    def paint_status(self, data):
+        v, muted = data["vol"]
         if v is None:
             self.vol.set("audio-volume-muted-symbolic", "--")
         else:
             self.vol.set(volume_icon(v, muted), f"{v}%")
 
-        self.net.set(*get_network())
+        self.net.set(*data["net"])
 
-        bt = get_bt()
+        bt = data["bt"]
         if bt is None:
             self.bt.hide()
         else:
             self.bt.set("bluetooth-active-symbolic" if bt else "bluetooth-disabled-symbolic", "")
             self.bt.show()
 
-        bat = get_battery()
+        bat = data["bat"]
         if bat is None:
             self.bat.hide()
         else:
@@ -485,4 +525,3 @@ class Dock(Gtk.Window):
             self.bat.show()
 
         self.clock.set_text(time.strftime("%a %d %b   %H:%M"))
-        return True

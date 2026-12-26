@@ -23,7 +23,7 @@ def install():
     sys.path.insert(0, "/home/claude/build/kronnet-src")
 MODS = ("paths", "procs", "log", "ipc", "speak", "earcons", "kronreader", "atspi_reader", "pam_auth", "config", "util", "system",
         "windows", "anim", "a11y", "keynav", "notifyd", "sni", "osd", "popups", "traywidget", "wheel", "applist", "ring",
-        "dock", "panel", "lock", "shell", "openbox_cfg", "__main__")
+        "dock", "theme", "panel", "lock", "shell", "openbox_cfg", "__main__")
 if __name__ == "__main__":
     import importlib
     install()

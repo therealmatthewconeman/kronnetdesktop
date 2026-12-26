@@ -117,15 +117,24 @@ class KeyboardMode:
             return False
         self.touch()
         k = ev.keyval
+        debug("modo teclado: tecla", getattr(Gdk, "keyval_name", str)(k), "estado", int(ev.state))
         if self.is_modifier(k):
             return True  # solo se apreto alt, super, shift...: se espera la tecla que sigue
-        if ev.state & (Gdk.ModifierType.MOD1_MASK | Gdk.ModifierType.MOD4_MASK):
+        # si todavia tienes super apretado (vienes de super+d), flechas y enter valen igual
+        others = Gdk.ModifierType.MOD1_MASK | Gdk.ModifierType.SHIFT_MASK | Gdk.ModifierType.CONTROL_MASK
+        still_super = (ev.state & Gdk.ModifierType.MOD4_MASK and not ev.state & others
+                       and k in (Gdk.KEY_Up, Gdk.KEY_Down, Gdk.KEY_Left, Gdk.KEY_Right,
+                                 Gdk.KEY_Return, Gdk.KEY_KP_Enter, Gdk.KEY_Escape))
+        if not still_super and ev.state & (Gdk.ModifierType.MOD1_MASK | Gdk.ModifierType.MOD4_MASK):
+            debug("modo teclado: atajo con alt o super")
             # alt+tab y demas atajos con alt o super le tocan al gestor de ventanas: se suelta el teclado
             self.leave()
             if k in (Gdk.KEY_Tab, Gdk.KEY_ISO_Left_Tab):
                 cycle(-1 if (k == Gdk.KEY_ISO_Left_Tab or ev.state & Gdk.ModifierType.SHIFT_MASK) else 1)
             return True
         result = self.target.on_key(ev)
+        if result in ("exit", "exit-keep"):
+            debug("modo teclado: la tecla pidio salir")
         if result == "exit":
             self.leave()
             return True
