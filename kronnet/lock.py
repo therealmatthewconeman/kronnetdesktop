@@ -181,7 +181,7 @@ class Lock:
         else:
             speak.sound("error")
             speak.say("Contraseña incorrecta", True)
-            self.message = "contraseña incorrecta"
+            self.message = "Contraseña incorrecta"
             self.shake_at = time.monotonic()
             GLib.timeout_add(16, self.shake_tick)
         self.main.queue_draw()
@@ -243,9 +243,9 @@ class Lock:
 
         mid = by + bh / 2
         if self.busy:
-            text(cr, "verificando…", cx + dx, mid + 6, 17, 0.7)
+            text(cr, "Verificando…", cx + dx, mid + 6, 17, 0.7)
         elif not self.password:
-            text(cr, "contraseña", cx + dx, mid + 6, 17, 0.4)
+            text(cr, "Contraseña", cx + dx, mid + 6, 17, 0.4)
         else:
             n = min(len(self.password), 18)
             start = cx + dx - (n - 1) * 17 / 2

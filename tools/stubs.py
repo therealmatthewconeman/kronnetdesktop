@@ -23,7 +23,7 @@ def install():
     import os; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 MODS = ("paths", "procs", "log", "ipc", "speak", "earcons", "kronreader", "atspi_reader", "pam_auth", "config", "util", "system",
         "windows", "anim", "a11y", "keynav", "notifyd", "sni", "osd", "popups", "traywidget", "wheel", "applist", "ring",
-        "dock", "theme", "netinfo", "quick", "about", "panel", "lock", "shell", "openbox_cfg", "__main__")
+        "dock", "theme", "netinfo", "filesearch", "autorun", "quick", "about", "panel", "lock", "shell", "openbox_cfg", "__main__")
 if __name__ == "__main__":
     import importlib
     install()

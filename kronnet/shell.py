@@ -7,6 +7,7 @@ import xml.etree.ElementTree as ET
 
 from . import speak, theme
 from .quick import QuickBox
+from .autorun import run_autorun
 from ._gi import Gdk, Gio, GLib, Gtk, Wnck
 from .config import Config
 from .dock import CSS as DOCK_CSS, Dock
@@ -23,7 +24,7 @@ from .procs import running
 from .ring import CSS as RING_CSS, Ring
 from .system import (brightness_message, brightness_step, get_brightness, get_volume, status_text,
                      toggle_mute, volume_icon, volume_message, volume_step)
-from .util import default_favorites, launch_app, spawn
+from .util import default_favorites, launch_app, spawn, app_by_id
 from .windows import go_home, wait_for_wm, wscreen
 
 
@@ -73,6 +74,9 @@ class Shell:
         self.apps_timer = None
         self.active_timer = None
         self.last_active = None
+
+        # apps elegidas para abrirse al prender (espera un momento a que todo este listo)
+        GLib.timeout_add(1500, run_autorun, self.cfg, app_by_id, launch_app)
 
         self.ring.show_all()
         self.ring.set_mode(self.cfg["ring_mode"])
@@ -162,7 +166,7 @@ class Shell:
         if win is not None and win.get_window_type() == Wnck.WindowType.NORMAL:
             if win.get_xid() != self.last_active:
                 self.last_active = win.get_xid()
-                speak.say("Ventana activa: %s" % (win.get_name() or "sin título"), True)
+                speak.say("Ventana activa: %s" % (win.get_name() or "Sin título"), True)
         elif win is None and wscreen.get_showing_desktop() and self.last_active != 0:
             self.last_active = 0
             speak.say("Escritorio", True)
@@ -175,7 +179,7 @@ class Shell:
     def say_active_window(self):
         win = wscreen.get_active_window()
         if win is not None and win.get_window_type() == Wnck.WindowType.NORMAL:
-            speak.say("Ventana activa: %s" % (win.get_name() or "sin título"), True)
+            speak.say("Ventana activa: %s" % (win.get_name() or "Sin título"), True)
         else:
             speak.say("Ninguna ventana activa", True)
 

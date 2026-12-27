@@ -85,11 +85,11 @@ class Dock(Gtk.Window):
         self.left_items = []
         left = Gtk.Box(spacing=2)
         for icon, tip, fn in (
-            ("view-app-grid-symbolic", "menú de aplicaciones", self.on_menu),
-            ("go-previous-symbolic", "ventana anterior", lambda: cycle(-1)),
-            ("go-next-symbolic", "ventana siguiente", lambda: cycle(1)),
-            ("window-close-symbolic", "cerrar ventana", close_active),
-            ("preferences-system-symbolic", "panel de control", self.on_panel),
+            ("view-app-grid-symbolic", "Menú de aplicaciones", self.on_menu),
+            ("go-previous-symbolic", "Ventana anterior", lambda: cycle(-1)),
+            ("go-next-symbolic", "Ventana siguiente", lambda: cycle(1)),
+            ("window-close-symbolic", "Cerrar ventana", close_active),
+            ("preferences-system-symbolic", "Panel de control", self.on_panel),
         ):
             b = InfoButton(icon)
             b.set_tooltip_text(tip)
@@ -222,7 +222,7 @@ class Dock(Gtk.Window):
 
     def net_text(self):
         name = (self.status.get("net") or get_network())[1]
-        return "Sin conexión de red" if name == "sin red" else "Red, " + name
+        return "Sin conexión de red" if name == "Sin red" else "Red, " + name
 
     def bt_text(self, fresh=False):
         bt = get_bt() if fresh or "bt" not in self.status else self.status["bt"]
@@ -242,7 +242,7 @@ class Dock(Gtk.Window):
     def task_text(self, win):
         active = wscreen.get_active_window()
         is_active = active is not None and active.get_xid() == win.get_xid()
-        return "%s, ventana%s" % (win.get_name() or "sin título", " activa" if is_active else "")
+        return "%s, ventana%s" % (win.get_name() or "Sin título", " activa" if is_active else "")
 
     # --- manejo con el teclado (lo recibe shell.keymode)
 

@@ -35,7 +35,7 @@ def settings_row(program):
         subprocess.Popen([program])
         return "close"  # la cajita se cierra al abrir otra ventana
 
-    return [("más ajustes…", open_it, False)]
+    return [("Más ajustes…", open_it, False)]
 
 
 # --- sonido
@@ -56,11 +56,11 @@ def parse_sinks(text):
 def sound_rows():
     volume, muted = get_volume()
     if volume is None:
-        return [("no puedo leer el volumen", None, False)]
-    rows = [("volumen: %d%%%s" % (volume, " (en silencio)" if muted else ""), None, False),
-            ("subir volumen", lambda: volume_step(5), False),
-            ("bajar volumen", lambda: volume_step(-5), False),
-            ("quitar silencio" if muted else "silenciar", toggle_mute, muted)]
+        return [("No puedo leer el volumen", None, False)]
+    rows = [("Volumen: %d%%%s" % (volume, " (en silencio)" if muted else ""), None, False),
+            ("Subir volumen", lambda: volume_step(5), False),
+            ("Bajar volumen", lambda: volume_step(-5), False),
+            ("Quitar silencio" if muted else "Silenciar", toggle_mute, muted)]
     # por donde sale el sonido (parlantes, audifonos...)
     default = command(["pactl", "get-default-sink"], 3)[1].strip()
     for name, pretty in parse_sinks(command(["pactl", "list", "sinks"], 3)[1]):
@@ -113,14 +113,14 @@ def connect_wifi(name, locked, password=None):
     if command(cmd, 40)[0]:
         return None
     # fallo: si la red tiene clave, se le pide (o se le vuelve a pedir) al usuario
-    return ("password", name) if locked else ("error", "no pude conectar")
+    return ("password", name) if locked else ("error", "No pude conectar")
 
 
 def wifi_rows(rescan=False):
     if not shutil.which("nmcli"):
-        return [("falta nmcli (NetworkManager)", None, False)]
+        return [("Falta nmcli (NetworkManager)", None, False)]
     on = command(["nmcli", "radio", "wifi"], 5)[1].strip() == "enabled"
-    rows = [("apagar wifi" if on else "encender wifi",
+    rows = [("Apagar Wi-Fi" if on else "Encender Wi-Fi",
              lambda: command(["nmcli", "radio", "wifi", "off" if on else "on"]) and None, False)]
     if on:
         out = command(["nmcli", "-t", "-f", "IN-USE,SIGNAL,SECURITY,SSID", "device", "wifi",
@@ -130,7 +130,7 @@ def wifi_rows(rescan=False):
             # tocar la red que ya estas usando no hace nada
             action = None if used else (lambda n=name, k=locked: connect_wifi(n, k))
             rows.append((text, action, used))
-        rows.append(("buscar otra vez", lambda: "rescan", False))
+        rows.append(("Buscar otra vez", lambda: "rescan", False))
     return rows + settings_row("nm-connection-editor")
 
 
@@ -149,13 +149,13 @@ def parse_devices(text):
 def bt_rows():
     on = get_bt()
     if on is None:
-        return [("no encontré bluetooth", None, False)]
+        return [("No encontré bluetooth", None, False)]
 
     def power():
         ok = command(["bluetoothctl", "power", "off" if on else "on"], 10)[0]
-        return None if ok else ("error", "no pude cambiar el bluetooth")
+        return None if ok else ("error", "No pude cambiar el bluetooth")
 
-    rows = [("apagar bluetooth" if on else "encender bluetooth", power, False)]
+    rows = [("Apagar bluetooth" if on else "Encender bluetooth", power, False)]
     if on:
         # solo aparatos ya emparejados. para emparejar uno nuevo esta "más ajustes"
         for mac, name in parse_devices(command(["bluetoothctl", "devices", "Paired"], 5)[1]):
@@ -163,7 +163,7 @@ def bt_rows():
 
             def toggle(m=mac, u=used):
                 ok = command(["bluetoothctl", "disconnect" if u else "connect", m], 20)[0]
-                return None if ok else ("error", "no pude con ese aparato")
+                return None if ok else ("error", "No pude con ese aparato")
 
-            rows.append((("desconectar " if used else "conectar ") + name, toggle, used))
+            rows.append((("Desconectar " if used else "Conectar ") + name, toggle, used))
     return rows + settings_row("blueman-manager")

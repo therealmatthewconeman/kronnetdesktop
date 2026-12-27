@@ -8,6 +8,7 @@ from .paths import CONFIG_DIR, CONFIG_FILE
 
 DEFAULTS = {
     "version": 2,
+    "autorun": [],             # apps que se abren solas al iniciar sesion
     "favorites": [],           # ids de .desktop, ej: "firefox.desktop"
     "bg": "#ececec",           # color de fondo del escritorio
     "ring": "",                # color del anillo ("" = el color preferido)

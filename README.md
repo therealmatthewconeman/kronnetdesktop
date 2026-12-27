@@ -243,6 +243,11 @@ dock sin trabarse y el boton rueda/lista del dock pasa el teclado.
 cajitas de sonido, wifi y bluetooth en el dock (clic en el icono, o super+d y enter) y ventana
 "acerca de" en el panel de control. usa `pactl` y `nmcli`.
 
+## 26.12.2
+
+buscar archivos desde la lista de apps, autorun (panel > Al prender; necesita cerrar sesion una vez),
+textos con mayusculas y cajitas redondas.
+
 ## licencia
 
 copyright (c) 2026 Matthew Coneman (brick). gpl versión 3.

@@ -22,7 +22,7 @@ def get_network():
                 return "network-wireless-symbolic", parts[2]
             if parts[0] == "ethernet":
                 return "network-wired-symbolic", parts[2]
-    return "network-offline-symbolic", "sin red"
+    return "network-offline-symbolic", "Sin red"
 
 
 def get_bt():
@@ -120,7 +120,7 @@ def status_text():
     if v is not None:
         parts.append("Volumen silenciado" if muted else "Volumen, %d de 100" % v)
     name = get_network()[1]
-    parts.append("Sin conexión de red" if name == "sin red" else "Red, " + name)
+    parts.append("Sin conexión de red" if name == "Sin red" else "Red, " + name)
     bt = get_bt()
     if bt is not None:
         parts.append("Bluetooth " + ("encendido" if bt else "apagado"))

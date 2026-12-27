@@ -26,6 +26,8 @@ WM_CMD=
 [ -n "$KRONNET_WM" ] && WM="$KRONNET_WM"
 
 export XDG_CURRENT_DESKTOP=Kronnet
+# un numero distinto por cada inicio de sesion: con el, el autorun abre las apps una sola vez
+export KRONNET_SESSION_ID="$$-$(date +%s)"
 export XDG_SESSION_DESKTOP=kronnet
 export KRONNET_BIN="$HERE/kronnet"
 # si kronreader esta encendido, se le pide a las apps que muestren sus controles (at-spi)

@@ -63,12 +63,12 @@ class Ring(Gtk.Window):
         # el boton ofrece pasar al otro modo
         if mode == "list":
             self.mode_img.set_from_icon_name("view-app-grid-symbolic", Gtk.IconSize.BUTTON)
-            self.mode_lbl.set_text("rueda")
-            self.mode_btn.set_tooltip_text("volver a la rueda de favoritos")
+            self.mode_lbl.set_text("Rueda")
+            self.mode_btn.set_tooltip_text("Volver a la rueda de favoritos")
         else:
             self.mode_img.set_from_icon_name("view-list-symbolic", Gtk.IconSize.BUTTON)
-            self.mode_lbl.set_text("lista")
-            self.mode_btn.set_tooltip_text("ver todas las apps")
+            self.mode_lbl.set_text("Lista")
+            self.mode_btn.set_tooltip_text("Ver todas las apps")
 
     def set_mode(self, mode, focus=False, announce=False):
         if mode not in ("wheel", "list"):

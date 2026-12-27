@@ -13,20 +13,20 @@ from .util import app_by_id, icon_pixbuf, kronnet_cmd, launch_app, set_color, sp
 # (nombre, icono, pregunta de confirmacion o None, accion)
 # accion: "lock", "suspend", "logout", "settings" o un comando (lista)
 POWER = [
-    ("bloquear", "system-lock-screen", None, "lock"),
-    ("suspender", "system-suspend", None, "suspend"),
-    ("cerrar sesión", "system-log-out", "¿cerrar la sesión?", "logout"),
-    ("reiniciar", "system-reboot", "¿reiniciar el equipo?", ["systemctl", "reboot"]),
-    ("apagar", "system-shutdown", "¿apagar el equipo?", ["systemctl", "poweroff"]),
-    ("ajustes", "preferences-system", None, "settings"),
+    ("Bloquear", "system-lock-screen", None, "lock"),
+    ("Suspender", "system-suspend", None, "suspend"),
+    ("Cerrar sesión", "system-log-out", "¿cerrar la sesión?", "logout"),
+    ("Reiniciar", "system-reboot", "¿reiniciar el equipo?", ["systemctl", "reboot"]),
+    ("Apagar", "system-shutdown", "¿apagar el equipo?", ["systemctl", "poweroff"]),
+    ("Ajustes", "preferences-system", None, "settings"),
 ]
 
 
 def confirm(parent, question):
     dlg = Gtk.MessageDialog(transient_for=parent, modal=True,
                             message_type=Gtk.MessageType.QUESTION, text=question)
-    dlg.add_button("cancelar", Gtk.ResponseType.CANCEL)
-    dlg.add_button("aceptar", Gtk.ResponseType.OK)
+    dlg.add_button("Cancelar", Gtk.ResponseType.CANCEL)
+    dlg.add_button("Aceptar", Gtk.ResponseType.OK)
     dlg.set_default_response(Gtk.ResponseType.CANCEL)
     speak.sound("open")
     speak.say(question + " Cancelar. Aceptar.", True)
@@ -284,7 +284,7 @@ class Wheel(Gtk.DrawingArea):
         self.power_spots = []
         n = len(self.apps)
         if n == 0 and not self.power_open:
-            draw_label(cr, "abre la lista y marca apps con la estrella", cx, cy + 90, 16)
+            draw_label(cr, "Abre la lista y marca apps con la estrella", cx, cy + 90, 16)
 
         for i, app in enumerate(self.apps):
             ang = -math.pi / 2 + 2 * math.pi * i / n + (1 - p) * 0.9

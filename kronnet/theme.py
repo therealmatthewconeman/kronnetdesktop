@@ -1,8 +1,8 @@
 # kronnet/theme.py - el color preferido: css que se pone encima del css de cada parte
 
 DEFAULT = "#2a6fdb"  # azul
-PRESETS = (("azul", DEFAULT), ("verde", "#2e8b57"), ("rojo", "#c93c3c"),
-           ("morado", "#7b4fc9"), ("naranja", "#e07b1f"), ("rosa", "#d6458b"))
+PRESETS = (("Azul", DEFAULT), ("Verde", "#2e8b57"), ("Rojo", "#c93c3c"),
+           ("Morado", "#7b4fc9"), ("Naranja", "#e07b1f"), ("Rosa", "#d6458b"))
 
 
 def rgb(text):

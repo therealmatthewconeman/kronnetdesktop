@@ -2,7 +2,7 @@
 #
 # como funciona:
 #   1. el dock llama a toggle("wifi") cuando tocas su icono
-#   2. la cajita sale de una vez con "buscando…"
+#   2. la cajita sale de una vez con "Buscando…"
 #   3. un hilo pregunta los datos a netinfo.py, para no trabar la pantalla
 #   4. al llegar los datos se arman los botones
 #
@@ -15,7 +15,7 @@ from ._gi import Gdk, GLib, Gtk, Pango
 from .windows import wscreen
 
 WIDTH = 320
-TITLES = {"sound": "sonido", "wifi": "wifi", "bt": "bluetooth"}
+TITLES = {"sound": "Sonido", "wifi": "Wi-Fi", "bt": "Bluetooth"}
 LOADERS = {"sound": netinfo.sound_rows, "wifi": netinfo.wifi_rows, "bt": netinfo.bt_rows}
 
 
@@ -54,7 +54,7 @@ class QuickBox(Gtk.Window):
         if self.kind is None:
             self.dock.menu_open += 1  # mientras haya cajita, el dock no se esconde
         self.kind, self.pos, self.keyboard = kind, 0, keyboard
-        self.show_rows([("buscando…", None, False)])
+        self.show_rows([("Buscando…", None, False)])
         self.load(LOADERS[kind])
         if keyboard:
             self.dock.keymode.enter(self, self)
@@ -86,9 +86,9 @@ class QuickBox(Gtk.Window):
         def run():
             try:
                 result = work()
-            except Exception as e:  # que una falla no deje la cajita en "buscando…" para siempre
+            except Exception as e:  # que una falla no deje la cajita en "Buscando…" para siempre
                 print("kronnet: cajita:", e)
-                result = [("algo falló", None, False)]
+                result = [("Algo falló", None, False)]
             GLib.idle_add(self.loaded, number, result)
 
         threading.Thread(target=run, daemon=True).start()
@@ -117,7 +117,7 @@ class QuickBox(Gtk.Window):
         if result == "close":
             self.close_box()
         elif result == "rescan":
-            self.show_rows([("buscando redes…", None, False)])
+            self.show_rows([("Buscando redes…", None, False)])
             self.load(lambda: netinfo.wifi_rows(rescan=True))
         elif isinstance(result, tuple) and result[0] == "password":
             self.ask_password(result[1])
@@ -131,13 +131,13 @@ class QuickBox(Gtk.Window):
     def ask_password(self, name):
         # ventana normal (si recibe foco) para escribir la clave del wifi
         self.close_box()
-        dialog = Gtk.Dialog(title="clave de " + name)
-        dialog.add_buttons("cancelar", Gtk.ResponseType.CANCEL, "conectar", Gtk.ResponseType.OK)
+        dialog = Gtk.Dialog(title="Clave de " + name)
+        dialog.add_buttons("Cancelar", Gtk.ResponseType.CANCEL, "Conectar", Gtk.ResponseType.OK)
         entry = Gtk.Entry(visibility=False, activates_default=True, width_chars=28)
         area = dialog.get_content_area()
         area.set_border_width(12)
         area.set_spacing(8)
-        area.add(Gtk.Label(label="escribe la clave de " + name, xalign=0))
+        area.add(Gtk.Label(label="Escribe la clave de " + name, xalign=0))
         area.add(entry)
         dialog.set_default_response(Gtk.ResponseType.OK)
 
@@ -177,8 +177,8 @@ class QuickBox(Gtk.Window):
             self.column.pack_start(button, False, False, 0)
             self.buttons.append(button)
 
-        close = Gtk.Button(label="cerrar")
-        close.text = "cerrar"
+        close = Gtk.Button(label="Cerrar")
+        close.text = "Cerrar"
         close.connect("clicked", lambda _b: self.close_box())
         self.column.pack_start(close, False, False, 0)
         self.buttons.append(close)
